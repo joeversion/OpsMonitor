@@ -208,7 +208,23 @@
 
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item :label="$t('services.labelCheckType')" required>
+            <el-form-item required>
+              <template #label>
+                <span>{{ $t('services.labelCheckType') }}</span>
+                <el-tooltip placement="top" effect="light" :show-after="300" popper-class="ui-tooltip">
+                  <template #content>
+                    <div class="ui-tooltip-content">
+                      <span v-if="form.check_type === 'tcp'">{{ $t('services.descTcp') }}</span>
+                      <span v-else-if="form.check_type === 'http'">{{ $t('services.descHttp') }}</span>
+                      <span v-else-if="form.check_type === 'https'">{{ $t('services.descHttps') }}</span>
+                      <span v-else-if="form.check_type === 'script'">{{ $t('services.descScript') }}</span>
+                      <span v-else-if="form.check_type === 'file'">{{ $t('services.descFile') }}</span>
+                      <span v-else-if="form.check_type === 'log'">{{ $t('services.descLog') }}</span>
+                    </div>
+                  </template>
+                  <el-icon class="hint-icon"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </template>
               <el-select v-model="form.check_type" @change="handleCheckTypeChange" style="width: 100%;">
                 <el-option-group :label="$t('services.groupNetwork')">
                   <el-option :label="$t('services.typeTcp')" value="tcp" />
@@ -231,18 +247,6 @@
             </el-form-item>
           </el-col>
         </el-row>
-
-        <!-- Check Type Info -->
-        <el-alert type="info" :closable="false" show-icon style="margin-bottom: 16px;">
-          <template #title>
-            <span v-if="form.check_type === 'tcp'">{{ $t('services.descTcp') }}</span>
-            <span v-else-if="form.check_type === 'http'">{{ $t('services.descHttp') }}</span>
-            <span v-else-if="form.check_type === 'https'">{{ $t('services.descHttps') }}</span>
-            <span v-else-if="form.check_type === 'script'">{{ $t('services.descScript') }}</span>
-            <span v-else-if="form.check_type === 'file'">{{ $t('services.descFile') }}</span>
-            <span v-else-if="form.check_type === 'log'">{{ $t('services.descLog') }}</span>
-          </template>
-        </el-alert>
 
         <!-- TCP Configuration -->
         <template v-if="form.check_type === 'tcp'">
@@ -340,7 +344,30 @@
             </el-col>
             <el-col :span="12">
               <el-form-item :label="$t('services.labelFilePattern')">
-                <el-input v-model="fileCheckConfig.filename_pattern" :placeholder="$t('wizard.placeholderFilePattern')" />
+                <el-input v-model="fileCheckConfig.filename_pattern" :placeholder="$t('wizard.placeholderFilePattern')">
+                  <template #append>
+                    <el-tooltip
+                      placement="top"
+                      :show-after="300"
+                      raw-content
+                      effect="light"
+                      popper-class="ui-tooltip"
+                    >
+                      <template #content>
+                        <div style="max-width: 300px;">
+                          <strong>{{ $t('services.tooltipPatternTitle') }}</strong><br/>
+                          {{ $t('services.tooltipPatternDesc') }}<br/><br/>
+                          <strong>{{ $t('services.tooltipPatternExamples') }}</strong><br/>
+                          • *.log - All .log files<br/>
+                          • backup-[0-9]{4}-[0-9]{2}-[0-9]{2}.* - Date files<br/>
+                          • db-.*\.sql\.gz - DB backups<br/>
+                          • app-.*T[0-9]{4}\.log - Timestamp files
+                        </div>
+                      </template>
+                      <el-icon><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </template>
+                </el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -348,6 +375,63 @@
             <el-col :span="12">
               <el-form-item :label="$t('services.labelFileTimeout')">
                 <el-input-number v-model="fileCheckConfig.timeout_seconds" :min="5" :max="120" style="width: 100%;" controls-position="right" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('services.labelUseLatest')">
+                <el-switch v-model="fileCheckConfig.use_latest" :active-value="true" :inactive-value="false" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item :label="$t('services.labelFileCheckType')">
+                <el-select v-model="fileCheckConfig.check_type" @change="handleFileCheckTypeChange" style="width: 100%;">
+                  <el-option :label="$t('services.fileExists')" value="exists" />
+                  <el-option :label="$t('services.fileSize')" value="size" />
+                  <el-option :label="$t('services.fileModified')" value="modified" />
+                  <el-option :label="$t('services.contentPattern')" value="content" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12" v-if="fileCheckConfig.check_type === 'size'">
+              <el-form-item :label="$t('services.labelMinSize')">
+                <div style="display: flex; width: 100%;">
+                  <el-input-number v-model="fileCheckConfig.min_size_value" :min="0" :max="1048576" style="width: 150px;" />
+                  <el-select v-model="fileCheckConfig.min_size_unit" style="width: calc(100% - 150px);">
+                    <el-option :label="$t('services.unitKB')" value="KB" />
+                    <el-option :label="$t('services.unitMB')" value="MB" />
+                    <el-option :label="$t('services.unitGB')" value="GB" />
+                  </el-select>
+                </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item :label="$t('services.labelMaxAge')">
+                <div style="display: flex; width: 100%;">
+                  <el-input-number 
+                    v-model="fileCheckConfig.max_age_value" 
+                    :min="0" 
+                    :max="fileCheckConfig.max_age_unit === 'minutes' ? 10080 : fileCheckConfig.max_age_unit === 'hours' ? 168 : 30" 
+                    style="width: 150px;" 
+                  />
+                  <el-select v-model="fileCheckConfig.max_age_unit" style="width: calc(100% - 150px);">
+                    <el-option :label="$t('services.unitMinutes')" value="minutes" />
+                    <el-option :label="$t('services.unitHours')" value="hours" />
+                    <el-option :label="$t('services.unitDays')" value="days" />
+                  </el-select>
+                </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12" v-if="fileCheckConfig.check_type === 'content'">
+              <el-form-item :label="$t('services.labelContentPattern')">
+                <el-input v-model="fileCheckConfig.content_pattern" placeholder="ERROR|FATAL" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -865,7 +949,7 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import {
   Plus, Edit, Monitor, Check, Setting, Bell, Warning,
-  Document, Pointer, Clock, CircleClose, Delete, Close
+  Document, Pointer, Clock, CircleClose, Delete, Close, QuestionFilled
 } from '@element-plus/icons-vue';
 import ScheduleConfigPanel from './ScheduleConfigPanel.vue';
 import IconSelector from './IconSelector.vue';
@@ -1018,13 +1102,56 @@ const scriptCheckConfig = reactive<ScriptCheckConfig>({
 });
 
 // File check config
-const fileCheckConfig = reactive<FileCheckConfig>({
+const fileCheckConfig = reactive<FileCheckConfig & { max_age_value?: number; max_age_unit?: string; min_size_value?: number; min_size_unit?: string }>({
   mode: 'single',
   file_path: '',
   directory_path: '',
   filename_pattern: '',
+  use_latest: true,
+  freshness_days: 0,
+  max_age_value: 60,
+  max_age_unit: 'minutes',
+  check_type: 'exists',
+  min_size_value: 0,
+  min_size_unit: 'KB',
+  content_pattern: '',
   timeout_seconds: 20
 });
+
+const convertSizeToKB = (value: number, unit: string): number => {
+  if (unit === 'GB') return value * 1024 * 1024;
+  if (unit === 'MB') return value * 1024;
+  return value;
+};
+
+const convertSizeToDisplay = (sizeKB: number): { min_size_value: number; min_size_unit: string } => {
+  if (sizeKB > 0 && sizeKB % (1024 * 1024) === 0) return { min_size_value: sizeKB / (1024 * 1024), min_size_unit: 'GB' };
+  if (sizeKB > 0 && sizeKB % 1024 === 0) return { min_size_value: sizeKB / 1024, min_size_unit: 'MB' };
+  return { min_size_value: sizeKB, min_size_unit: 'KB' };
+};
+
+const convertMaxAgeToMinutes = (value: number, unit: string): number => {
+  if (unit === 'hours') return value * 60;
+  if (unit === 'days') return value * 1440;
+  return value;
+};
+
+const convertMaxAgeToDisplay = (maxAgeMinutes: number): { max_age_value: number; max_age_unit: string } => {
+  if (maxAgeMinutes === 0) return { max_age_value: 0, max_age_unit: 'minutes' };
+  if (maxAgeMinutes % 1440 === 0) return { max_age_value: maxAgeMinutes / 1440, max_age_unit: 'days' };
+  if (maxAgeMinutes % 60 === 0) return { max_age_value: maxAgeMinutes / 60, max_age_unit: 'hours' };
+  return { max_age_value: maxAgeMinutes, max_age_unit: 'minutes' };
+};
+
+const handleFileCheckTypeChange = () => {
+  if (fileCheckConfig.check_type !== 'size') {
+    fileCheckConfig.min_size_value = 0;
+    fileCheckConfig.min_size_unit = 'KB';
+  }
+  if (fileCheckConfig.check_type !== 'content') {
+    fileCheckConfig.content_pattern = '';
+  }
+};
 
 // TCP config
 const tcpConfig = reactive({
@@ -1376,7 +1503,10 @@ const handleSubmit = async () => {
 
     // Add file config if applicable
     if (form.check_type === 'file' || form.check_type === 'log') {
-      submitData.file_config = fileCheckConfig;
+      const { max_age_value, max_age_unit, min_size_value, min_size_unit, ...fileConfig } = fileCheckConfig;
+      const maxAgeMinutes = convertMaxAgeToMinutes(max_age_value ?? 60, max_age_unit ?? 'minutes');
+      const expectedSizeKB = convertSizeToKB(min_size_value ?? 0, min_size_unit ?? 'KB');
+      submitData.file_config = { ...fileConfig, max_age_minutes: maxAgeMinutes, expected_size_delta: expectedSizeKB };
     }
 
     emit('submit', submitData, serviceDependencies.value);
@@ -1436,6 +1566,14 @@ const resetForm = () => {
     file_path: '',
     directory_path: '',
     filename_pattern: '',
+    use_latest: true,
+    freshness_days: 0,
+    max_age_value: 60,
+    max_age_unit: 'minutes',
+    check_type: 'exists',
+    min_size_value: 0,
+    min_size_unit: 'KB',
+    content_pattern: '',
     timeout_seconds: 20
   });
   
@@ -1508,7 +1646,20 @@ watch(() => props.modelValue, async (newVal) => {
           const config = typeof props.editData.file_config === 'string'
             ? JSON.parse(props.editData.file_config)
             : props.editData.file_config;
-          Object.assign(fileCheckConfig, config);
+          const { max_age_minutes, expected_size_delta, ...rest } = config;
+          Object.assign(fileCheckConfig, rest);
+          const sizeDisplay = convertSizeToDisplay(expected_size_delta ?? 0);
+          fileCheckConfig.min_size_value = sizeDisplay.min_size_value;
+          fileCheckConfig.min_size_unit = sizeDisplay.min_size_unit;
+          const legacyFreshnessMinutes = (config.freshness_days ?? 0) * 1440;
+          const baseAgeMinutes = max_age_minutes ?? 60;
+          const mergedAgeMinutes = legacyFreshnessMinutes > 0 && baseAgeMinutes > 0
+            ? Math.min(baseAgeMinutes, legacyFreshnessMinutes)
+            : (baseAgeMinutes > 0 ? baseAgeMinutes : legacyFreshnessMinutes);
+          fileCheckConfig.freshness_days = 0;
+          const ageDisplay = convertMaxAgeToDisplay(mergedAgeMinutes);
+          fileCheckConfig.max_age_value = ageDisplay.max_age_value;
+          fileCheckConfig.max_age_unit = ageDisplay.max_age_unit;
         } catch (e) {
           console.error('Failed to parse file_config:', e);
         }

@@ -38,6 +38,22 @@ html, body {
 
 ::-webkit-scrollbar-thumb {
   background: #c0c4cc;
+}
+
+/* 统一 tooltip 风格：白底浅灰边框（与 ProjectsView 项目描述 tooltip 一致） */
+.ui-tooltip.el-popper {
+  background: #fff !important;
+  border: 1px solid #e4e7ec !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  color: #303133;
+}
+
+.ui-tooltip.el-popper .el-tooltip__arrow::before {
+  background: #fff !important;
+  border-color: #e4e7ec !important;
+}
+
+::-webkit-scrollbar-thumb {
   border-radius: 3px;
 }
 
@@ -74,4 +90,36 @@ canvas {
   font-size: 24px;
   font-weight: 700;
   line-height: 1.5;
+}
+
+.ui-tooltip.el-popper {
+  max-width: 320px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.hint-icon {
+  margin-left: 4px;
+  color: #909399;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.hint-icon:hover {
+  color: #409eff;
+}
+
+.raw-value {
+  color: #909399;
+  font-size: 12px;
+}
+
+.check-output {
+  margin: 0;
+  padding: 10px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
 }

@@ -502,6 +502,12 @@ export class HealthChecker {
       const expectedSizeKB = cfg.expected_size_delta ?? 0;
       const timeoutSec = cfg.timeout_seconds ?? 20;
 
+      const checkConfig: Record<string, unknown> = { check_type: checkType };
+      if (expectedSizeKB > 0) checkConfig.min_size_kb = expectedSizeKB;
+      if (maxAgeMinutes > 0) checkConfig.max_age_minutes = maxAgeMinutes;
+      if (freshnessDays > 0) checkConfig.freshness_days = freshnessDays;
+      if (contentPattern) checkConfig.content_pattern = contentPattern;
+
       const creds = this.buildSSHCredentials(service);
 
       const shellScript = `#!/usr/bin/env bash
@@ -647,6 +653,7 @@ exit 0
       };
       const status = statusMap[parsed.status] || 'down';
       const output = parsed.message || `File check ${status}`;
+      const details = { ...parsed, check_config: checkConfig };
 
       return {
         status,
@@ -655,7 +662,7 @@ exit 0
         output,
         stdout: execResult.stdout,
         stderr: execResult.stderr,
-        details: parsed
+        details
       };
     } catch (error: any) {
       return {

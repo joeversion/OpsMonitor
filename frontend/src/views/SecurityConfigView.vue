@@ -52,7 +52,25 @@
     <el-card shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="card-title">🔐 {{ $t('security.title') }}</span>
+          <span class="card-title">
+            🔐 {{ $t('security.title') }}
+            <el-tooltip
+              placement="bottom-start"
+              effect="light"
+              :show-after="300"
+              popper-class="ui-tooltip security-hint-tooltip"
+            >
+              <template #content>
+                <div class="security-hint-content">
+                  <div class="security-hint-title">{{ $t('security.checkFrequencyHintTitle') }}</div>
+                  <div>{{ $t('security.checkFrequencyHintSsl') }}</div>
+                  <div>{{ $t('security.checkFrequencyHintOther') }}</div>
+                  <div>{{ $t('security.checkFrequencyHintManual') }}</div>
+                </div>
+              </template>
+              <el-icon class="title-info-icon"><InfoFilled /></el-icon>
+            </el-tooltip>
+          </span>
           <div class="actions">
             <el-tag v-if="stats.unverified > 0" type="info" effect="plain">
               {{ stats.unverified }} {{ $t('security.unverified') }}
@@ -276,13 +294,28 @@
   </div>
 </template>
 
+<!-- Tooltip styles (teleported to body) -->
+<style>
+.security-hint-tooltip {
+  background: #fff !important;
+  border: 1px solid #e4e7ec !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  padding: 12px 16px !important;
+}
+
+.security-hint-tooltip .el-tooltip__arrow::before {
+  background: #fff !important;
+  border-color: #e4e7ec !important;
+}
+</style>
+
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { 
   CircleCheckFilled, WarningFilled, CircleCloseFilled, 
-  Plus, Refresh, Search, Promotion, Bell 
+  Plus, Refresh, Search, Promotion, Bell, InfoFilled
 } from '@element-plus/icons-vue';
 import { 
   getSecurityConfigs, getSecurityConfigStats, createSecurityConfig, 
@@ -678,6 +711,18 @@ onMounted(() => {
     .card-title {
       font-size: 18px;
       font-weight: 600;
+
+      .title-info-icon {
+        margin-left: 6px;
+        cursor: help;
+        color: #909399;
+        vertical-align: middle;
+        transition: color 0.2s;
+
+        &:hover {
+          color: #409eff;
+        }
+      }
     }
 
     .actions {
@@ -744,5 +789,20 @@ onMounted(() => {
   margin-top: 20px;
   display: flex;
   justify-content: flex-end;
+}
+</style>
+
+<style scoped lang="scss">
+.security-hint-content {
+  max-width: 300px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #303133;
+
+  .security-hint-title {
+    color: #409eff;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
 }
 </style>

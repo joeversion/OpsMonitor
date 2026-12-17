@@ -21,7 +21,7 @@
           />
         </el-checkbox>
         <div class="actions">
-          <el-tooltip :content="$t('timeRange.tooltipMoveUp')" placement="top">
+          <el-tooltip :content="$t('timeRange.tooltipMoveUp')" placement="top" :show-after="300" effect="light" popper-class="ui-tooltip">
             <el-button 
               size="small" 
               text 
@@ -30,7 +30,7 @@
               @click="emit('move-up', index)" 
             />
           </el-tooltip>
-          <el-tooltip :content="$t('timeRange.tooltipMoveDown')" placement="top">
+          <el-tooltip :content="$t('timeRange.tooltipMoveDown')" placement="top" :show-after="300" effect="light" popper-class="ui-tooltip">
             <el-button 
               size="small" 
               text 
@@ -38,7 +38,7 @@
               @click="emit('move-down', index)" 
             />
           </el-tooltip>
-          <el-tooltip :content="$t('timeRange.tooltipDelete')" placement="top">
+          <el-tooltip :content="$t('timeRange.tooltipDelete')" placement="top" :show-after="300" effect="light" popper-class="ui-tooltip">
             <el-button 
               size="small" 
               text 

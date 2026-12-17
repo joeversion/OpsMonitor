@@ -647,7 +647,7 @@ USAGE=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
 > - **Check Type**: `exists` / `size` / `modified` / `content`
 > - **Max Age**: Maximum allowed file age (supports minutes/hours/days)
 > - **Content Pattern**: Regex pattern for content matching
-> - **Min Size**: Minimum file size (KB)
+> - **Min Size**: Minimum file size (supports KB / MB / GB units)
 > - **Freshness Window**: File freshness window (days)
 > - **Use Latest Matched File**: Automatically select the most recent matching file in folder mode
 
@@ -791,7 +791,7 @@ Click a **service name** in the list to open its details drawer. The topology gr
 
 | Tab | Contents |
 |-----|----------|
-| **Overview** | Target, project, host, check method, risk, latest result and error; expand output when available |
+| **Overview** | Target, project, host, check method, risk, latest result and error; expand output when available. File checks additionally show the file path, modification time, size, file age, content match result and the check configuration used (raw values shown as small gray text) |
 | **History** | Latest 20 or 50 checks, including status, duration and errors; expand output when available and permitted |
 | **Dependencies** | Services depended on and dependent services, with type, risk and description |
 | **Configuration** | Monitoring/alert switches, schedule, thresholds, failure count and check settings |
@@ -1052,7 +1052,7 @@ Days remaining are rounded up from the time difference. SSL rows also show the l
 
 ### 12.4 Manually Trigger Expiry Check
 
-Administrators can click **Check Expiry Now** to check all security configurations and retrieve SSL certificates again. Checks also run at backend startup and every hour thereafter.
+Administrators can click **Check Expiry Now** to check all security configurations and retrieve SSL certificates again. Checks also run at backend startup and every hour thereafter. An ℹ️ icon next to the page title explains the check frequency: SSL certificates are checked automatically once per hour; AccessKey / FTP passwords are calculated from the configured expiry date and are not auto-checked; use **Check Expiry Now** to refresh manually.
 
 The largest selected reminder day defines the reminder window: selecting 7/3/1 days allows at most one reminder per day when days remaining are <=7, rather than sending only on days 7, 3 and 1. Expired items can still trigger daily reminders. Manual checks respect the same daily deduplication, so clicking does not guarantee a notification. Recovery to Normal can generate a recovery notification; unverified SSL certificates skip expiry alerts.
 

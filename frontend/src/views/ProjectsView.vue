@@ -98,10 +98,10 @@
             <el-tooltip 
               placement="bottom"
               :disabled="!isDescriptionOverflow(project.description)"
-              :show-after="500"
+              :show-after="300"
               raw-content
               effect="light"
-              popper-class="project-desc-tooltip"
+              popper-class="ui-tooltip project-desc-tooltip"
             >
               <template #content>
                 <div v-html="project.description || $t('projectsPage.noDescription')" style="max-width: 300px; color: #303133;"></div>
@@ -191,12 +191,14 @@
         </el-form-item>
         <el-form-item :label="$t('projectsPage.labelIconColor')">
           <div class="color-options">
-            <el-tooltip 
+            <el-tooltip
               v-for="color in colorOptions" 
               :key="color.value"
               :content="color.name"
               placement="top"
               :show-after="300"
+              effect="light"
+              popper-class="ui-tooltip"
             >
               <div 
                 class="color-option"

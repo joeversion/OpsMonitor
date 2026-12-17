@@ -30,6 +30,12 @@
                   <div><dt>{{ t('serviceDetails.duration') }}</dt><dd>{{ details.latest.response_time }} ms</dd></div>
                   <div><dt>{{ t('serviceDetails.lastCheck') }}</dt><dd>{{ formatDate(details.latest.checked_at) }}</dd></div>
                 </dl>
+                <dl v-if="fileCheckRows(details.latest)" class="facts file-check-facts">
+                  <div v-for="row in fileCheckRows(details.latest)" :key="row.label">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.display }} <span v-if="row.raw" class="raw-value">({{ row.raw }})</span></dd>
+                  </div>
+                </dl>
                 <el-collapse v-if="details.output_available && formatOutput(details.latest)">
                   <el-collapse-item :title="t('serviceDetails.output')" name="output"><pre>{{ formatOutput(details.latest) }}</pre></el-collapse-item>
                 </el-collapse>
@@ -113,6 +119,7 @@ import { Edit, Refresh, VideoPlay } from '@element-plus/icons-vue';
 import { getServiceDetails, type ServiceDetails } from '../api/services';
 import { runCheck, type CheckResult } from '../api/checks';
 import authUtils from '../utils/auth';
+import { formatFileSize, formatDuration, formatUnixTime } from '../utils/format';
 import StatusBadge from './StatusBadge.vue';
 
 const props = withDefaults(defineProps<{
@@ -169,6 +176,27 @@ const configurationGroups = computed(() => Object.entries(details.value?.configu
   .filter(([, value]) => Object.keys(value).length)
   .map(([key, value]) => ({ key, entries: Object.entries(value).map(([field, entry]) => ({ key: field, value: entry })) })));
 const fieldLabel = (key: string) => te(`serviceDetails.fields.${key}`) ? t(`serviceDetails.fields.${key}`) : key;
+const fileCheckRows = (result: CheckResult) => {
+  const d = result?.details;
+  if (!d || typeof d !== 'object' || d.mtime === undefined) return null;
+  const rows: { label: string; display: string; raw?: string }[] = [];
+  rows.push({ label: t('serviceDetails.fileCheck.path'), display: d.path || '-' });
+  rows.push({ label: t('serviceDetails.fileCheck.modifiedTime'), display: formatUnixTime(d.mtime), raw: String(d.mtime) });
+  rows.push({ label: t('serviceDetails.fileCheck.fileSize'), display: formatFileSize(d.size), raw: `${d.size} B` });
+  rows.push({ label: t('serviceDetails.fileCheck.fileAge'), display: formatDuration(d.age_seconds), raw: `${d.age_seconds} sec` });
+  if (d.content_match !== undefined) {
+    rows.push({ label: t('serviceDetails.fileCheck.contentMatch'), display: d.content_match ? t('serviceDetails.fileCheck.matched') : t('serviceDetails.fileCheck.notMatched') });
+  }
+  const cc = d.check_config;
+  if (cc && typeof cc === 'object') {
+    if (cc.check_type) rows.push({ label: t('serviceDetails.fileCheck.checkType'), display: String(cc.check_type) });
+    if (cc.min_size_kb !== undefined) rows.push({ label: t('serviceDetails.fileCheck.minSize'), display: formatFileSize(cc.min_size_kb * 1024), raw: `${cc.min_size_kb} KB` });
+    if (cc.max_age_minutes !== undefined) rows.push({ label: t('serviceDetails.fileCheck.maxAge'), display: formatDuration(cc.max_age_minutes * 60), raw: `${cc.max_age_minutes} min` });
+    if (cc.freshness_days !== undefined) rows.push({ label: t('serviceDetails.fileCheck.freshness'), display: t('serviceDetails.fileCheck.days', { n: cc.freshness_days }) });
+    if (cc.content_pattern) rows.push({ label: t('serviceDetails.fileCheck.contentPattern'), display: String(cc.content_pattern) });
+  }
+  return rows;
+};
 const formatOutput = (result: CheckResult) => [
   result.output,
   result.stdout ? `${t('serviceDetails.stdout')}\n${result.stdout}` : '',
@@ -239,6 +267,8 @@ onUnmounted(() => { controller?.abort(); generation++; });
 .check-error { margin-bottom: 16px; overflow-wrap: anywhere; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 16px 0; }
 .facts > div { min-width: 0; }
+.file-check-facts { margin-top: 0; }
+.file-check-facts .raw-value { color: var(--el-text-color-secondary); font-size: 12px; }
 dt { color: var(--el-text-color-secondary); font-size: 12px; margin-bottom: 5px; }
 dd { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .detail-section { padding: 12px 0; border-top: 1px solid var(--el-border-color-lighter); }

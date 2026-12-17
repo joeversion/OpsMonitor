@@ -158,7 +158,7 @@
             <div class="card-actions">
               <!-- Spec 027: Host monitoring toggle -->
               <div v-if="isAdmin" class="monitoring-toggle" @click.stop>
-                <el-tooltip :content="host.enabled ? $t('hosts.tooltipDisable') : $t('hosts.tooltipEnable')">
+                <el-tooltip :content="host.enabled ? $t('hosts.tooltipDisable') : $t('hosts.tooltipEnable')" placement="top" :show-after="300" effect="light" popper-class="ui-tooltip">
                   <el-switch
                     :model-value="host.enabled === 1"
                     @change="(val: boolean) => handleToggleMonitoring(host, val)"
